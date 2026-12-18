@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Crônicas do Reino — RPG narrado por IA</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚔️</text></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ===== TELA INICIAL ===== -->
+<section id="screen-home" class="screen">
+  <div class="home-box">
+    <h1 class="game-title">Crônicas do Reino</h1>
+    <p class="game-subtitle">Um RPG de fantasia medieval narrado por Inteligência Artificial.<br>Escolha seu personagem e escreva livremente o que deseja fazer.</p>
+
+    <label class="field-label" for="player-name">Nome do personagem</label>
+    <input id="player-name" type="text" maxlength="30" placeholder="Aventureiro" autocomplete="off">
+
+    <p class="field-label">Escolha sua classe</p>
+    <div id="class-grid" class="class-grid"></div>
+    <p id="class-detail" class="class-detail"></p>
+
+    <div class="home-actions">
+      <button id="btn-new" class="btn btn-gold">⚔️ Nova Aventura</button>
+      <button id="btn-continue" class="btn" hidden>📜 Continuar Aventura</button>
+      <button id="btn-settings" class="btn btn-ghost">⚙️ Configurar IA</button>
+    </div>
+    <p id="ai-status" class="ai-status"></p>
+  </div>
+</section>
+
+<!-- ===== TELA DE JOGO ===== -->
+<section id="screen-game" class="screen" hidden>
+  <header class="game-header">
+    <div class="hero-id"><span id="hero-icon"></span> <span id="hero-name"></span></div>
+    <div class="header-actions">
+      <button id="btn-settings-game" class="btn btn-ghost btn-small" title="Configurar IA">⚙️</button>
+      <button id="btn-menu" class="btn btn-ghost btn-small">🏰 Menu</button>
+    </div>
+  </header>
+
+  <div class="game-body">
+    <aside class="sidebar">
+      <div class="panel">
+        <h3>📜 Missão</h3>
+        <p id="side-mission">—</p>
+        <p id="side-objective" class="objective"></p>
+      </div>
+      <div class="panel">
+        <h3>📍 Local</h3>
+        <p id="side-location">—</p>
+      </div>
+      <div class="panel">
+        <h3>❤️ Vitalidade</h3>
+        <div class="hp-bar"><div id="hp-fill"></div></div>
+        <p id="hp-text" class="hp-text"></p>
+      </div>
+      <div class="panel">
+        <h3>🎒 Inventário</h3>
+        <ul id="side-inventory"></ul>
+      </div>
+      <div class="panel">
+        <h3>🤝 Aliados</h3>
+        <ul id="side-allies"></ul>
+      </div>
+    </aside>
+
+    <main class="story">
+      <div id="log" class="log"></div>
+      <div id="loading" class="loading" hidden><span class="quill">🪶</span> O Mestre pondera seu destino…</div>
+      <form id="action-form" class="action-form">
+        <textarea id="action-input" rows="2" placeholder="Descreva o que deseja fazer ou perguntar… (Enter envia, Shift+Enter quebra linha)"></textarea>
+        <button id="btn-send" type="submit" class="btn btn-gold">Enviar</button>
+      </form>
+    </main>
+  </div>
+</section>
+
+<!-- ===== MODAL DE CONFIGURAÇÃO ===== -->
+<div id="modal-settings" class="modal" hidden>
+  <div class="modal-box">
+    <h2>⚙️ Configurar Inteligência Artificial</h2>
+    <p class="muted">A chave fica salva <strong>apenas neste navegador</strong> e é enviada somente ao provedor escolhido. Sem chave, o jogo roda em modo demonstração.</p>
+    <label class="field-label" for="cfg-provider">Provedor</label>
+    <select id="cfg-provider">
+      <option value="opencode" selected>OpenCode (Qwen4) — usa a IA deste computador</option>
+      <option value="demo">Demonstração (sem IA, offline)</option>
+      <option value="openai">OpenAI (GPT)</option>
+      <option value="gemini">Google Gemini</option>
+      <option value="anthropic">Anthropic (Claude)</option>
+      <option value="compatible">OpenAI-compatível (OpenRouter, Groq, local…)</option>
+    </select>
+    <div id="cfg-api-fields">
+      <label class="field-label" for="cfg-key">Chave de API</label>
+      <input id="cfg-key" type="password" placeholder="Cole sua API key aqui" autocomplete="off">
+      <label class="field-label" for="cfg-model">Modelo (opcional)</label>
+      <input id="cfg-model" type="text" placeholder="padrão do provedor" autocomplete="off">
+      <div id="cfg-baseurl-wrap" hidden>
+        <label class="field-label" for="cfg-baseurl">URL base da API</label>
+        <input id="cfg-baseurl" type="text" placeholder="https://openrouter.ai/api/v1" autocomplete="off">
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button id="cfg-save" class="btn btn-gold">Salvar</button>
+      <button id="cfg-cancel" class="btn">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== FIM DE JOGO ===== -->
+<div id="modal-end" class="modal" hidden>
+  <div class="modal-box end-box">
+    <div id="end-icon" class="end-icon"></div>
+    <h2 id="end-title"></h2>
+    <p id="end-text" class="muted"></p>
+    <p id="end-loading" class="muted" hidden>🪶 O Mestre prepara o relatório da aventura…</p>
+    <div id="end-report" hidden>
+      <div id="end-stats" class="stats-grid"></div>
+      <h3>💡 Dicas para a próxima aventura</h3>
+      <ul id="end-dicas" class="end-list"></ul>
+      <h3>📖 O resumão do Mestre</h3>
+      <p id="end-resumo" class="end-resumo"></p>
+    </div>
+    <div class="modal-actions">
+      <button id="end-download" class="btn btn-gold">⬇️ Baixar a crônica</button>
+      <button id="end-new" class="btn">⚔️ Nova Aventura</button>
+      <button id="end-close" class="btn">📖 Ler a história</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/gm.js"></script>
+<script src="js/ai.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
